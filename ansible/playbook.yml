@@ -1,0 +1,31 @@
+---
+- name: Deploy NR Monitor Stack
+  hosts: localhost
+  connection: local
+  become: yes
+  tasks:
+    - name: Ensure Docker is running
+      service:
+        name: docker
+        state: started
+      ignore_errors: yes
+
+    - name: Create app directory
+      file:
+        path: /tmp/nr-monitor-stack
+        state: directory
+        mode: '0755'
+
+    - name: Copy docker-compose file
+      copy:
+        src: "{{ playbook_dir }}/../docker-compose.yml"
+        dest: /tmp/nr-monitor-stack/docker-compose.yml
+
+    - name: Copy app files
+      copy:
+        src: "{{ playbook_dir }}/../app/"
+        dest: /tmp/nr-monitor-stack/app/
+
+    - name: Print success message
+      debug:
+        msg: "Environment provisioned. Run docker-compose up --build to start."
